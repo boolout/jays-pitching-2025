@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blue Jays Pitching · EDA Lab</title>
+<title>Inside Toronto’s 2025 Postseason Pitching Plan</title>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script src="data.js"></script>
 <script src="cluster_assignments.js"></script>
@@ -207,7 +207,7 @@ function parseCsv(s){let rows=[],row=[],value='',quoted=false;for(let i=0;i<s.le
 const P=parseCsv(RAW.pitches),A=parseCsv(RAW.pa),R=parseCsv(RAW.pitchers),clusterMap=window.CLUSTER_ASSIGNMENTS||{};
 const num=x=>Number(x)||0,bool=x=>x===1||x==='1'||x===true||x==='True'||x==='true';
 const pitchGroups={FF:'Fastball',SI:'Fastball',FC:'Fastball',SL:'Breaking',ST:'Breaking',SV:'Breaking',CU:'Breaking',KC:'Breaking',CH:'Offspeed',FS:'Offspeed'};
-const groupColors={Fastball:GREY,Breaking:BLUE,Offspeed:RED,Other:'#b8bec7'};
+const groupColors={Fastball:BLUE,Breaking:'#56B4E9',Offspeed:'#E69F00',Other:'#aeb8c5'};
 const countOrder=['0-0','0-1','0-2','1-0','1-1','1-2','2-0','2-1','2-2','3-0','3-1','3-2'];
 const layout={paper_bgcolor:'#fff',plot_bgcolor:'#fff',font:{family:'system-ui,-apple-system,Segoe UI,sans-serif',color:INK,size:12},margin:{l:74,r:22,t:12,b:65},xaxis:{gridcolor:GRID,zerolinecolor:'#bfc6d1'},yaxis:{gridcolor:GRID,zerolinecolor:'#bfc6d1'},legend:{orientation:'h',y:-.23},hoverlabel:{font:{size:12}}};
 const plot=(id,traces,extra={})=>Plotly.newPlot(id,traces,{...layout,...extra},{responsive:true,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d']});
@@ -233,7 +233,7 @@ function clusterOf(x){const key=x.fielding_team+'|'+(x.pitcher_name||x.player_na
 function centeredPca(rows,features){const raw=rows.map(r=>features.map(f=>num(r[f]))),means=features.map((_,j)=>raw.reduce((s,r)=>s+r[j],0)/raw.length),sd=features.map((_,j)=>Math.sqrt(raw.reduce((s,r)=>s+(r[j]-means[j])**2,0)/raw.length)||1),Z=raw.map(r=>r.map((v,j)=>(v-means[j])/sd[j])),d=features.length,C=Array.from({length:d},(_,i)=>Array.from({length:d},(_,j)=>Z.reduce((s,r)=>s+r[i]*r[j],0)/Z.length));
 function power(M,avoid){let v=Array.from({length:d},(_,i)=>Math.sin(i+1));for(let it=0;it<500;it++){let w=M.map(row=>row.reduce((s,x,j)=>s+x*v[j],0));if(avoid){const proj=w.reduce((s,x,j)=>s+x*avoid[j],0);w=w.map((x,j)=>x-proj*avoid[j])}const norm=Math.sqrt(w.reduce((s,x)=>s+x*x,0))||1;v=w.map(x=>x/norm)}return v}
 const v1=power(C,null),Cv=C.map(row=>row.reduce((s,x,j)=>s+x*v1[j],0)),lam=Cv.reduce((s,x,j)=>s+x*v1[j],0),C2=C.map((row,i)=>row.map((x,j)=>x-lam*v1[i]*v1[j])),v2=power(C2,v1);return Z.map(r=>[r.reduce((s,x,j)=>s+x*v1[j],0),r.reduce((s,x,j)=>s+x*v2[j],0)])}
-function drawClusters(){const features=['average_velocity','average_spin','average_horizontal_movement','average_vertical_movement','average_extension','usage_pct_CH','usage_pct_CU','usage_pct_FC','usage_pct_FF','usage_pct_FS','usage_pct_KC','usage_pct_SI','usage_pct_SL','usage_pct_ST','usage_pct_SV'],profiles=R.filter(x=>num(x.total_pitches)>=50&&clusterOf(x)!==null);const scores=centeredPca(profiles,features),palette=['#8a929e',BLUE,'#d1944a','#617f8f',RED],all=[];
+function drawClusters(){const features=['average_velocity','average_spin','average_horizontal_movement','average_vertical_movement','average_extension','usage_pct_CH','usage_pct_CU','usage_pct_FC','usage_pct_FF','usage_pct_FS','usage_pct_KC','usage_pct_SI','usage_pct_SL','usage_pct_ST','usage_pct_SV'],profiles=R.filter(x=>num(x.total_pitches)>=50&&clusterOf(x)!==null);const scores=centeredPca(profiles,features),palette=['#667085',BLUE,'#E69F00','#009E73','#CC79A7'],all=[];
 for(let c=0;c<5;c++){const rr=profiles.map((r,i)=>({r,i})).filter(x=>clusterOf(x.r)===c);all.push({name:'Cluster '+c,x:rr.map(x=>scores[x.i][0]),y:rr.map(x=>scores[x.i][1]),text:rr.map(x=>x.r.fielding_team==='TOR'?x.r.pitcher_name:''),mode:'markers+text',type:'scatter',textposition:'top center',textfont:{size:9,color:INK},marker:{size:rr.map(x=>x.r.fielding_team==='TOR'?13:8),color:palette[c],opacity:.82,line:{color:rr.map(x=>x.r.fielding_team==='TOR'?INK:'#ffffff'),width:rr.map(x=>x.r.fielding_team==='TOR'?1.5:0.5)}},customdata:rr.map(x=>[x.r.fielding_team,x.r.pitcher_name,num(x.r.total_pitches)]),hovertemplate:'%{customdata[0]} · %{customdata[1]}<br>Cluster '+c+'<br>Pitches: %{customdata[2]}<extra></extra>'})}
 plot('pcaChart',all,{margin:{l:66,r:15,t:10,b:55},xaxis:{title:'Principal component 1'},yaxis:{title:'Principal component 2'},legend:{orientation:'h',y:-.2}});
 const usageCols=['CH','CU','FC','FF','FS','KC','SI','SL','ST','SV'],jays=profiles.filter(x=>x.fielding_team==='TOR').sort((a,b)=>clusterOf(a)-clusterOf(b)||num(b.total_pitches)-num(a.total_pitches));plot('heatChart',[{x:usageCols,y:jays.map(x=>'Cluster '+clusterOf(x)+' · '+x.pitcher_name),z:jays.map(x=>usageCols.map(p=>num(x['usage_pct_'+p])*100)),text:jays.map(x=>usageCols.map(p=>(num(x['usage_pct_'+p])*100).toFixed(1)+'%')),type:'heatmap',colorscale:[[0,'#f1f5fa'],[.55,'#92aed2'],[1,BLUE]],colorbar:{title:'Usage %'},hovertemplate:'%{y}<br>%{x}: %{z:.1f}%<extra></extra>'}],{margin:{l:230,r:30,t:10,b:45},yaxis:{autorange:'reversed'},xaxis:{title:'Pitch type'},height:Math.max(380,jays.length*28+100)});
