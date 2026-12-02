@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inside Toronto’s 2025 Postseason Pitching Plan</title>
-<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="plotly-2.35.2.min.js"></script>
 <script src="data.js"></script>
 <script src="cluster_assignments.js"></script>
 <style>
@@ -54,6 +54,7 @@ main{max-width:1200px;margin:0 auto;padding:0 56px 48px}
 .table-wrap{width:100%;overflow:auto;margin:12px 0 20px}
 table{border-collapse:collapse;width:100%;font-size:.87rem}
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.table-wrap td:nth-child(2){white-space:normal}
 th{font-weight:650;color:#4a5669}
 td.numeric,th.numeric{text-align:right;font-variant-numeric:tabular-nums}
 .muted-row{color:#9aa2ae;background:#f5f6f8}
@@ -116,16 +117,13 @@ th{color:#40516a;background:#f7f9fc}th,td{padding:10px;border-bottom-color:#e8ed
 </head>
 <body>
 <div class="app">
-<aside aria-label="Exploration steps">
-  <div class="brand">Case 6 · EDA lab</div>
-  <p class="brand-note">Look closer. Compare choices. Find the pattern.</p>
+<aside aria-label="Analysis sections">
+  <div class="brand">2025 postseason analysis</div>
   <ol class="stepnav">
-    <li><button type="button" data-stage="0" aria-current="step"><span class="step-dot"></span><span>Pitch choices by count</span></button></li>
-    <li><button type="button" data-stage="1"><span class="step-dot"></span><span>Pitch types and whiffs</span></button></li>
-    <li><button type="button" data-stage="2"><span class="step-dot"></span><span>Two-strike approach</span></button></li>
-    <li><button type="button" data-stage="3"><span class="step-dot"></span><span>Pitcher profiles</span></button></li>
-    <li><button type="button" data-stage="4"><span class="step-dot"></span><span>Favorable counts and outs</span></button></li>
-    <li><button type="button" data-stage="5"><span class="step-dot"></span><span>Methods and limitations</span></button></li>
+    <li><button type="button" data-stage="0" aria-current="step"><span class="step-dot"></span><span>Exploratory Data Analysis</span></button></li>
+    <li><button type="button" data-stage="1"><span class="step-dot"></span><span>Strategy</span></button></li>
+    <li><button type="button" data-stage="2"><span class="step-dot"></span><span>Effectiveness</span></button></li>
+    <li><button type="button" data-stage="3"><span class="step-dot"></span><span>Conclusions and limitations</span></button></li>
   </ol>
   <hr class="side-rule">
   <p class="side-heading">Your analysis</p>
@@ -143,50 +141,92 @@ th{color:#40516a;background:#f7f9fc}th,td{padding:10px;border-bottom-color:#e8ed
     <p class="intro">A look at how Toronto’s pitch choices and preferred pitching styles lined up with results during the 2025 postseason.</p>
     <div class="scope-line">CURRENT SCOPE · 2025 POSTSEASON · BLUE JAYS PITCHING · OTHER TEAMS SHOWN ONLY FOR COMPARISON</div>
     <div class="hero-stats" aria-label="Project sample summary"><div class="hero-stat"><strong>14,096</strong><span>Pitches in project data</span></div><div class="hero-stat"><strong>2,788</strong><span>Toronto pitches</span></div><div class="hero-stat"><strong>15</strong><span>Jays pitchers</span></div></div>
-    <p class="story-takeaway"><b>What we found:</b> Toronto shifted pitch selection with the count and relied most on Cluster 1, a lower-spin, higher-velocity profile. Cluster 1 accounted for 46.74% of Jays pitches and led the Toronto clusters in whiff rate and out conversion after reaching a pitcher-favorable count. These patterns are associations from one postseason.</p>
+    <p class="story-takeaway"><b>Main finding:</b> Toronto's most frequently used pitching approach was associated with the best outcomes for Toronto pitchers. Their strategy combined relying on low-spin, high velocity pitchers that could shift their pitch selection according to the current game scenario.</p>
     <hr class="hero-rule">
   </header>
   <main id="workspace">
-    <section class="stage active" id="stage-pitch-count" data-index="0" aria-labelledby="stage-title-0">
-      <h2 id="stage-title-0">Pitch selection shifted with the count</h2>
-      <p class="lede">See how Toronto’s mix of fastballs, breaking pitches and offspeed pitches changed from count to count.</p>
-      <div class="viz-block"><h3>Blue Jays pitch mix by count</h3><p class="subhead">Stacked bars · share of pitches in each ball-strike count</p><div id="mixChart" class="chart" role="img" aria-label="Stacked bar chart of Blue Jays fastball, breaking, and offspeed pitch usage by count"></div><p class="meaning"><b>What this means:</b> We found a strong relationship between the count and pitch group (chi-square test, p = 3.84 × 10⁻²¹), though the count did not determine every pitch choice.</p></div>
-    </section>
-    <section class="stage" id="stage-whiffs" data-index="1" aria-labelledby="stage-title-1">
-      <h2 id="stage-title-1">Pitch types and swing-and-miss results</h2>
-      <p class="lede">Whiff share shows how many misses came from each pitch type; whiff rate shows how often a swing missed that pitch.</p>
+    <section class="stage active" id="stage-eda" aria-labelledby="eda-title">
+      <h2 id="eda-title">Exploratory Data Analysis</h2>
+      <p class="lede">We grouped pitches into fastballs, breaking balls, and offspeed pitches, then tested whether Toronto’s pitch mix varied by ball-strike count.</p>
+      <div class="viz-block"><h3>Blue Jays pitch mix by count</h3><p class="subhead">Stacked bars · share of pitches in each ball-strike count</p><div id="mixChart" class="chart" role="img" aria-label="Stacked bar chart of Blue Jays fastball, breaking, and offspeed pitch usage by count"></div><p class="meaning"><b>Interpretation:</b> There is a strong correlation between pitch count and pitch group, though the count does not determine every pitch choice. After performing a chi-squared that resulted with a p-value = 3.84× 10⁻²¹ we can confirm the correlation.</p></div>
+      <div class="viz-block"><h3>Postseason pitcher profiles</h3><p class="subhead">Profile map · Toronto pitchers have labels and outlined markers</p><div id="pcaChart" class="chart tall" role="img" aria-label="Scatterplot of postseason pitcher profiles, colored by cluster, with Blue Jays pitchers highlighted"></div><p class="meaning"><b>What this means:</b> Points closer together have more similar measured profiles in this two-dimensional view; the five groups overlap substantially.</p></div>
+      <div class="viz-block"><h3>Pitcher cluster profiles</h3>
+        <div class="table-wrap"><table aria-label="Pitcher cluster profiles and Toronto representation">
+          <thead><tr><th scope="col">Cluster</th><th scope="col">Pitching profile</th><th scope="col" class="numeric">Jays pitchers</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Cluster 0</th><td>Lower velocity pitchers</td><td class="numeric">5</td></tr>
+          <tr><th scope="row">Cluster 1</th><td>Lower spin pitchers with high velocity</td><td class="numeric">4</td></tr>
+          <tr><th scope="row">Cluster 2</th><td>High velocity and high spin pitchers</td><td class="numeric">3</td></tr>
+          <tr><th scope="row">Cluster 3</th><td>Fast spin rate and positive horizontal movement. This distinct group contains only three pitchers, so interpret it cautiously.</td><td class="numeric">0</td></tr>
+          <tr><th scope="row">Cluster 4</th><td>Lower vertical movement but high velocity and spin</td><td class="numeric">1</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="viz-block"><h3>Toronto pitch-type usage by pitcher and cluster</h3><p class="subhead">Heatmap · rows ordered by cluster and pitch workload</p><div id="heatChart" class="chart tall" role="img" aria-label="Heatmap of Blue Jays pitch-type usage by pitcher, grouped by cluster"></div><p class="meaning"><b>What this means:</b> Similar rows suggest pitchers in a cluster used similar pitch mixes; each cell is that pitcher’s percentage of pitches of that type.</p></div>
+      <div class="viz-block"><h3>Pitch-type distribution by Blue Jays cluster</h3><p class="subhead">Stacked bars · percentage of pitches within each cluster</p><div id="clusterMixChart" class="chart" role="img" aria-label="Stacked percentage bar chart of pitch types used by Blue Jays cluster"></div><p class="meaning"><b>What this means:</b> Compare the pitch mix inside each cluster; clusters 0 and 1 show different preferred combinations.</p></div>
+      <div class="viz-block"><h3>Cluster usage across postseason rounds</h3><p class="subhead">Stacked bars · share of Toronto pitches in each round</p><div id="roundChart" class="chart" role="img" aria-label="Stacked bar chart of Blue Jays cluster usage by postseason round"></div><p class="meaning"><b>What this means:</b> We saw a similar mix of preferred pitching profiles across rounds; compare the cluster shares here to see how steady the mix stayed.</p></div>
+      <h3>Whiffs by pitch type</h3>
+      <p class="lede">Whiff rate measures misses per swing. Total whiffs also reflect how often a pitch was thrown, so a frequently used pitch can produce many misses even with a lower whiff rate.</p>
       <div class="viz-block"><h3>Share of pitches thrown vs. share of whiffs</h3><p class="subhead">Blue Jays · pitch types ordered by whiff rate</p><div id="q3ShareChart" class="chart" role="img" aria-label="Grouped bars showing Blue Jays pitch usage share and share of total Jays whiffs by pitch type"></div><p class="meaning"><b>What this means:</b> A pitch type whose share of whiffs exceeds its share of pitches accounts for a larger share of Jays misses than its usage alone would suggest.</p></div>
       <div class="grid-two">
         <div class="viz-block"><h3>Whiff percentage by pitch type</h3><p class="subhead">Blue Jays · whiffs divided by swings</p><div id="q3WhiffChart" class="chart short" role="img" aria-label="Bar chart of Blue Jays whiff percentage by pitch type"></div><p class="meaning"><b>What this means:</b> Higher bars mean a greater share of swings missed; pitch counts and the situations faced still differ.</p></div>
         <div class="viz-block"><h3>Total whiffs by pitch type</h3><p class="subhead">Blue Jays · count of recorded swing-and-misses</p><div id="q3CountChart" class="chart short" role="img" aria-label="Bar chart of total Blue Jays whiffs by pitch type"></div><p class="meaning"><b>What this means:</b> Total misses reflect both how often a pitch was used and how often hitters missed it.</p></div>
       </div>
     </section>
-    <section class="stage" id="stage-two-strikes" data-index="2" aria-labelledby="stage-title-2">
-      <h2 id="stage-title-2">Toronto’s two-strike approach</h2>
-      <p class="lede">Compare fastballs, breaking balls and offspeed pitches by usage, whiff rate and strikeouts per pitch in two-strike counts.</p>
-      <div class="viz-block"><h3>Two-strike pitch selection and effectiveness</h3><p class="subhead">Blue Jays · usage, whiffs and strikeouts</p><div id="twoStrikeChart" class="chart" role="img" aria-label="Grouped bar chart of two-strike pitch usage, whiff rate, and strikeouts per pitch by pitch group"></div><p class="meaning"><b>What this means:</b> The chart shows what the Jays threw and how those pitches performed after a swing or plate appearance; it does not adjust for pitcher repertoire or exact count.</p></div>
-    </section>
-    <section class="stage" id="stage-profiles" data-index="3" aria-labelledby="stage-title-3">
-      <h2 id="stage-title-3">Toronto’s most-used pitcher profiles</h2>
-      <p class="lede">Cluster 1 represents a lower-spin, higher-velocity style, often using four-seam fastballs, splitters and cutters. The profiles group pitchers by measured traits and compare their pitch mixes and choices by count.</p>
-      <div class="viz-block"><h3>Postseason pitcher profiles</h3><p class="subhead">Profile map · Toronto pitchers have labels and outlined markers</p><div id="pcaChart" class="chart tall" role="img" aria-label="Scatterplot of postseason pitcher profiles, colored by cluster, with Blue Jays pitchers highlighted"></div><p class="meaning"><b>What this means:</b> Points closer together have more similar measured profiles in this two-dimensional view; the five groups overlap substantially.</p></div>
-      <div class="viz-block"><h3>Toronto pitch-type usage by pitcher and cluster</h3><p class="subhead">Heatmap · rows ordered by cluster and pitch workload</p><div id="heatChart" class="chart tall" role="img" aria-label="Heatmap of Blue Jays pitch-type usage by pitcher, grouped by cluster"></div><p class="meaning"><b>What this means:</b> Similar rows suggest pitchers in a cluster used similar pitch mixes; each cell is that pitcher’s percentage of pitches of that type.</p></div>
-      <div class="viz-block"><h3>Pitch-type distribution by Blue Jays cluster</h3><p class="subhead">Stacked bars · percentage of pitches within each cluster</p><div id="clusterMixChart" class="chart" role="img" aria-label="Stacked percentage bar chart of pitch types used by Blue Jays cluster"></div><p class="meaning"><b>What this means:</b> Compare the pitch mix inside each cluster; clusters 0 and 1 show different preferred combinations.</p></div>
+    <section class="stage" id="stage-strategy" aria-labelledby="strategy-title">
+      <h2 id="strategy-title">Strategy</h2>
+      <div class="viz-block"><h3>Pitching profiles across the postseason</h3>
+        <p>Cluster 1 was Toronto’s most-used profile in all three series. The Jays used pitchers with a range of velocities, spin rates, pitch types, and movement profiles, but Cluster 1 accounted for about 47% of pitches with a cluster assignment. Its four pitchers made up about 30% of the Toronto pitchers shown in the cluster table. That workload points to a preference for higher velocity and lower spin across the postseason.</p>
+      </div>
+      <div class="viz-block"><h3>How the count shaped pitch selection</h3>
+        <p>Breaking balls became more common with two strikes, when pitchers may have been looking for a whiff or weaker contact. At 3–0 and 3–1, Toronto leaned on fastballs, a pattern consistent with prioritizing a strike.</p>
+        <p>The chi-square test found strong evidence of an association between the ball-strike count and pitch group (p = 3.84 × 10⁻²¹). Toronto adapted its mix to the count while continuing to use a range of pitches.</p>
+      </div>
+      <div class="viz-block"><h3>Measuring predictability</h3>
+        <p>We extended the cluster analysis by measuring the share of pitches in the most-used pitch group for each cluster and ball-strike count. Lower values indicate a more even mix.</p>
+        <p><math display="block" aria-label="Maximum over pitch groups g of the probability of G equals g given cluster C equals c and count K equals k">
+          <munder><mo>max</mo><mi>g</mi></munder><mi>P</mi><mo>(</mo><mi>G</mi><mo>=</mo><mi>g</mi><mo>∣</mo><mi>C</mi><mo>=</mo><mi>c</mi><mo>,</mo><mi>K</mi><mo>=</mo><mi>k</mi><mo>)</mo>
+        </math></p>
+        <p><var>g</var> is the pitch group (fastball, breaking, or offspeed), <var>c</var> is the cluster (0, 1, 2, or 4), and <var>k</var> is the ball-strike count (such as 0–1, 0–2, or 3–2).</p>
+      </div>
       <div class="viz-block"><h3>How predictable was each cluster’s pitch choice?</h3><p class="subhead">Heatmap · most-used pitch group within each cluster and count; cells with fewer than five pitches are blank</p><div id="predictabilityChart" class="chart" role="img" aria-label="Heatmap of the share of each cluster's most-used pitch group by ball-strike count"></div><p class="meaning"><b>What this means:</b> Lower percentages mean a more balanced mix across pitch groups; 33.3% is an even split among fastballs, breaking balls and offspeed. Cluster 1 was relatively balanced at 2–2 (40.7%) but more concentrated at 3–0 (87.5%).</p></div>
-      <div class="viz-block"><h3>Cluster usage across postseason rounds</h3><p class="subhead">Stacked bars · share of Toronto pitches in each round</p><div id="roundChart" class="chart" role="img" aria-label="Stacked bar chart of Blue Jays cluster usage by postseason round"></div><p class="meaning"><b>What this means:</b> We saw a similar mix of preferred pitching profiles across rounds; compare the cluster shares here to see how steady the mix stayed.</p></div>
+      <div class="viz-block"><h3>Predictability by cluster</h3>
+        <p>Cluster 1 generally showed a more balanced pitch mix than Cluster 4. Cluster 2 appeared least predictable overall, and Cluster 0 also had relatively low predictability.</p>
+        <ul>
+          <li><strong>Cluster 0.</strong> Its average predictability across two-strike counts was 55.2%, higher than Cluster 1’s. The difference suggests clusters can vary in how they distribute pitch groups across counts.</li>
+          <li><strong>Cluster 1.</strong> Its 40.7% score at 2–2 was close to the 33.3% benchmark for an even three-way split. At 3–0, its score rose to 87.5%, indicating a stronger preference for one pitch group.</li>
+          <li><strong>Cluster 2.</strong> It generally maintained a balanced mix across pitch groups.</li>
+          <li><strong>Cluster 4.</strong> This profile represents one Toronto pitcher, Brendon Little. His 96 pitches make its estimates more sensitive to a few pitch choices.</li>
+        </ul>
+      </div>
+      <div class="viz-block">
+        <h3>Pitcher predictability for Cluster 1</h3>
+        <p class="subhead">Most-used pitch group by pitcher and count. Cells with fewer than five pitches are blank.</p>
+        <div id="pitcherPredictabilityChart" class="chart" role="img" aria-label="Heatmap of pitch predictability by ball-strike count for individual Toronto pitchers in Cluster 1"></div>
+        <p class="meaning">Pitchers in the same cluster differed in predictability. Their pitching characteristics may be similar, while their strategies vary across game situations.</p>
+      </div>
+      <div class="viz-block"><h3>Strategy summary</h3>
+        <p>Toronto relied heavily on Cluster 1, which threw about 47% of its cluster-assigned pitches. Its predictability was below 50% at 0–1, 0–2, 1–0, 1–1, 1–2, and 2–2.</p>
+        <p>Some clusters leaned much more heavily on a single pitch group at 3–0. Individual pitchers varied too. Trey Yesavage tended to keep a more balanced mix across counts, while Kevin Gausman and Jeff Hoffman showed stronger preferences in particular situations. Toronto’s pitch selection varied within clusters as well as across them.</p>
+      </div>
     </section>
-    <section class="stage" id="stage-outcomes" data-index="4" aria-labelledby="stage-title-4">
-      <h2 id="stage-title-4">Favorable counts and out conversion</h2>
-      <p class="lede">Compare how often each Toronto pitcher profile was used with its whiff results and out conversion. The dotted line marks the overall Jays out-conversion rate of 74.48% for reference.</p>
-      <div class="viz-block"><h3>Cluster usage and whiff results</h3><p class="subhead">Grouped bars · usage, whiff rate and whiffs per 100 pitches</p><div id="clusterEffectChart" class="chart" role="img" aria-label="Grouped bar chart of cluster usage, whiff rate, and whiffs per 100 pitches"></div><p class="meaning"><b>What this means:</b> Cluster 1 was the most-used group and led the Jays clusters on the two whiff measures; the chart alone cannot explain why.</p></div>
-      <div class="viz-block"><h3>Out conversion after pitcher-favorable counts</h3><p class="subhead">Blue Jays · percentage ending in an out, by cluster</p><div id="outConversionChart" class="chart" role="img" aria-label="Bar chart of out conversion after pitcher-favorable counts by Blue Jays cluster"></div><p class="meaning"><b>What this means:</b> Compare each cluster with the 74.48% team reference line; Cluster 4 is based on only 11 plate appearances.</p></div>
-      <div class="viz-block"><h3>Out rate with and without a pitcher’s count</h3><p class="subhead">Blue Jays · plate appearances with and without a favorable count</p><div id="q9OutChart" class="chart short" role="img" aria-label="Bar chart comparing Blue Jays out rate in plate appearances that reached a pitcher-favorable count with those that did not"></div><p class="meaning"><b>What this means:</b> Reaching a pitcher-favorable count was associated with a different out rate in this postseason sample; it does not prove the count caused the result.</p></div>
+    <section class="stage" id="stage-effectiveness" aria-labelledby="effectiveness-title">
+      <h2 id="effectiveness-title">Effectiveness</h2>
+      <p class="lede">To assess the effectiveness of the Jays’ pitch selection strategy we looked at their whiff rates and conversion rates from favourable counts.</p>
+      <div class="viz-block"><h3>Two-strike pitch selection and effectiveness</h3><p class="subhead">Blue Jays · usage, whiffs and strikeouts</p><div id="twoStrikeChart" class="chart" role="img" aria-label="Grouped bar chart of two-strike pitch usage, whiff rate, and strikeouts per pitch by pitch group"></div><p class="meaning"><b>What this means:</b> Offspeed pitches had the highest whiff rate despite relatively low usage. Fastballs were used often and had a lower whiff rate, while breaking balls combined frequent usage with a higher whiff rate than fastballs.</p></div>
+      <div class="viz-block"><h3>Cluster usage and whiff results</h3><p class="subhead">Grouped bars · usage, whiff rate and whiffs per 100 pitches</p><div id="clusterEffectChart" class="chart" role="img" aria-label="Grouped bar chart of cluster usage, whiff rate, and whiffs per 100 pitches"></div><p class="meaning"><b>What this means:</b> Cluster 1 led Toronto’s groups with a 33.39% whiff rate and 15.44 whiffs per 100 pitches. Cluster 4 was close in whiff rate at 33.33%, based on 36 swings.</p></div>
+      <div class="viz-block"><h3>Out conversion after pitcher-favorable counts</h3><p class="subhead">Blue Jays · percentage ending in an out, by cluster</p><div id="outConversionChart" class="chart" role="img" aria-label="Bar chart of out conversion after pitcher-favorable counts by Blue Jays cluster"></div><p class="meaning"><b>What this means:</b> Cluster 1 had the highest out-conversion rate after reaching a favorable count. Cluster 0 was close to the 74.48% team rate, and Clusters 2 and 4 were below it. Cluster 4 had only 11 qualifying plate appearances.</p></div>
+      <div class="viz-block"><h3>Effectiveness Summary</h3>
+        <p>With two strikes, breaking balls generated more whiffs per swing and more strikeouts per pitch than fastballs. In less favourable counts, Toronto used more fastballs, consistent with an emphasis on throwing a strike.</p>
+        <p>Toronto used pitchers from several profiles, but the low-spin, high-velocity Cluster 1 threw the most pitches with a cluster assignment. It also led Toronto’s clusters in whiff rate and out conversion after favourable counts. Toronto’s most frequently used pitching approach was associated with its strongest outcomes in this postseason sample.</p>
+      </div>
     </section>
-    <section class="stage" id="stage-methods" data-index="5" aria-labelledby="stage-title-5">
-      <h2 id="stage-title-5">Methods and limitations</h2>
-      <p class="lede">These views summarize your group’s analysis of the supplied postseason sample. Read the results as patterns in this sample.</p>
-      <div class="methods">
-        <details open><summary>How the measures are calculated</summary><p><b>Pitch group:</b> FF, SI and FC are fastballs; SL, ST, SV, CU and KC are breaking pitches; CH and FS are offspeed.</p><p><b>Usage:</b> share of all pitches in the specified count, situation or cluster. <b>Whiff rate:</b> whiffs divided by swings. <b>Share of whiffs:</b> a pitch type’s whiffs divided by all Jays whiffs. <b>Strikeouts per pitch:</b> two-strike strikeouts divided by two-strike pitches.</p><p><b>Predictability:</b> the percentage of pitches in a cluster-count cell that belong to its most-used pitch group. Cells with fewer than five pitches are hidden; 33.3% represents an even split across three groups.</p><p><b>Pitcher clusters:</b> five K-means groups using standardized velocity, spin, movement, extension and pitch-usage features. PCA shows the first two components; 31.54% of profile variation was explained and the silhouette score was 0.15.</p><p><b>Out conversion:</b> plate appearances that reached a pitcher-favorable count and ended in a batter out. The dotted line shows the overall Jays rate of 74.48%.</p></details>
+    <section class="stage" id="stage-conclusions" aria-labelledby="conclusions-title">
+      <h2 id="conclusions-title">Conclusions and limitations</h2>
+      <p class="lede">Five pitcher profiles captured a wide range of styles across the postseason field. Toronto leaned most on its lower-spin, higher-velocity pitchers and changed its pitch mix with the count. The profile it used most often was also the most effective at generating whiffs and converting favourable counts into outs in this sample.</p>
+      <div class="methods" id="stage-methods">
+        <h3>Methods and limitations</h3>
+        <details><summary>How the measures are calculated</summary><p><b>Pitch group:</b> FF, SI and FC are fastballs; SL, ST, SV, CU and KC are breaking pitches; CH and FS are offspeed.</p><p><b>Usage:</b> share of all pitches in the specified count, situation or cluster. <b>Whiff rate:</b> whiffs divided by swings. <b>Share of whiffs:</b> a pitch type’s whiffs divided by all Jays whiffs. <b>Strikeouts per pitch:</b> two-strike strikeouts divided by two-strike pitches.</p><p><b>Predictability:</b> the percentage of pitches in a cluster-count cell that belong to its most-used pitch group. Cells with fewer than five pitches are hidden; 33.3% represents an even split across three groups.</p><p><b>Pitcher clusters:</b> five K-means groups using standardized velocity, spin, movement, extension and pitch-usage features. PCA shows the first two components; 31.54% of profile variation was explained and the silhouette score was 0.15.</p><p><b>Out conversion:</b> plate appearances that reached a pitcher-favorable count and ended in a batter out. The dotted line shows the overall Jays rate of 74.48%.</p></details>
         <details><summary>Important limitations</summary><p>The data cover one postseason. Small counts make some pitch and cluster rates uncertain. The PCA groups overlap, so they are approximate pitching profiles. Matchups, pitcher repertoire, location, count and batter skill can all affect outcomes. These charts show associations and do not establish that pitch selection caused a result.</p></details>
         <p class="source-note"><b>Data sources:</b> supplied <code>pitch_level_cleaned.csv</code>, <code>pitcher_profiles.csv</code> and <code>plate_appearance_level.csv</code>. Cluster assignments and written findings come from our team’s analysis. The supplied data pack did not include its README data dictionary, so the definitions above describe the measures used here.</p>
       </div>
@@ -224,17 +264,66 @@ const v1=power(C,null),Cv=C.map(row=>row.reduce((s,x,j)=>s+x*v1[j],0)),lam=Cv.re
 function drawClusters(){const features=['average_velocity','average_spin','average_horizontal_movement','average_vertical_movement','average_extension','usage_pct_CH','usage_pct_CU','usage_pct_FC','usage_pct_FF','usage_pct_FS','usage_pct_KC','usage_pct_SI','usage_pct_SL','usage_pct_ST','usage_pct_SV'],profiles=R.filter(x=>num(x.total_pitches)>=50&&clusterOf(x)!==null);const scores=centeredPca(profiles,features),palette=['#667085',BLUE,'#E69F00','#009E73','#CC79A7'],all=[];
 for(let c=0;c<5;c++){const rr=profiles.map((r,i)=>({r,i})).filter(x=>clusterOf(x.r)===c);all.push({name:'Cluster '+c,x:rr.map(x=>scores[x.i][0]),y:rr.map(x=>scores[x.i][1]),text:rr.map(x=>x.r.fielding_team==='TOR'?x.r.pitcher_name:''),mode:'markers+text',type:'scatter',textposition:'top center',textfont:{size:9,color:INK},marker:{size:rr.map(x=>x.r.fielding_team==='TOR'?13:8),color:palette[c],opacity:.82,line:{color:rr.map(x=>x.r.fielding_team==='TOR'?INK:'#ffffff'),width:rr.map(x=>x.r.fielding_team==='TOR'?1.5:0.5)}},customdata:rr.map(x=>[x.r.fielding_team,x.r.pitcher_name,num(x.r.total_pitches)]),hovertemplate:'%{customdata[0]} · %{customdata[1]}<br>Cluster '+c+'<br>Pitches: %{customdata[2]}<extra></extra>'})}
 plot('pcaChart',all,{margin:{l:66,r:15,t:10,b:55},xaxis:{title:'Principal component 1'},yaxis:{title:'Principal component 2'},legend:{orientation:'h',y:-.2}});
-const usageCols=['CH','CU','FC','FF','FS','KC','SI','SL','ST','SV'],jays=profiles.filter(x=>x.fielding_team==='TOR').sort((a,b)=>clusterOf(a)-clusterOf(b)||num(b.total_pitches)-num(a.total_pitches));plot('heatChart',[{x:usageCols,y:jays.map(x=>'Cluster '+clusterOf(x)+' · '+x.pitcher_name),z:jays.map(x=>usageCols.map(p=>num(x['usage_pct_'+p])*100)),text:jays.map(x=>usageCols.map(p=>(num(x['usage_pct_'+p])*100).toFixed(1)+'%')),type:'heatmap',colorscale:[[0,'#f1f5fa'],[.55,'#92aed2'],[1,BLUE]],colorbar:{title:'Usage %'},hovertemplate:'%{y}<br>%{x}: %{z:.1f}%<extra></extra>'}],{margin:{l:230,r:30,t:10,b:45},yaxis:{autorange:'reversed'},xaxis:{title:'Pitch type'},height:Math.max(380,jays.length*28+100)});
-const cp=P.filter(x=>x.fielding_team==='TOR'&&clusterOf(x)!==null),mixGroups=['FF','SI','FC','SL','ST','SV','CU','KC','CH','FS'];plot('clusterMixChart',mixGroups.map(pt=>{const cs=[0,1,2,3,4];return{name:pt,x:cs.map(c=>'Cluster '+c),y:cs.map(c=>{const r=cp.filter(x=>clusterOf(x)===c);return pct(r.filter(x=>x.pitch_type===pt).length,r.length)}),type:'bar',marker:{color:({FF:BLUE,SI:'#4372a8',FC:'#6c8db8',SL:RED,ST:'#d67575',SV:'#e59e9e',CU:'#a65b5b',KC:'#d09b9b',CH:'#738395',FS:'#a9b3c0'})[pt]},hovertemplate:'%{x}<br>'+pt+': %{y:.1f}%<extra></extra>'}}),{barmode:'stack',xaxis:{title:'Blue Jays cluster'},yaxis:{title:'Share of pitches (%)',ticksuffix:'%',range:[0,100]}});
+const usageCols=['CH','CU','FC','FF','FS','KC','SI','SL','ST','SV'],jays=profiles.filter(x=>x.fielding_team==='TOR').sort((a,b)=>clusterOf(a)-clusterOf(b)||num(b.total_pitches)-num(a.total_pitches));plot('heatChart',[{x:usageCols,y:jays.map(x=>'Cluster '+clusterOf(x)+' · '+x.pitcher_name),z:jays.map(x=>usageCols.map(p=>num(x['usage_pct_'+p])*100)),text:jays.map(x=>usageCols.map(p=>(num(x['usage_pct_'+p])*100).toFixed(1)+'%')),type:'heatmap',colorscale:[[0,'#f1f5fa'],[.55,'#92aed2'],[1,BLUE]],colorbar:{title:'Usage %'},hovertemplate:'%{y}<br>%{x}: %{z:.1f}%<extra></extra>'}],{margin:{l:230,r:30,t:10,b:45},yaxis:{autorange:'reversed'},xaxis:{title:'Pitch type'},height:Math.max(380,jays.length*28+100),shapes:jays.flatMap((pitcher,i)=>i>0&&clusterOf(pitcher)!==clusterOf(jays[i-1])?[{type:'line',xref:'paper',yref:'y',x0:0,x1:1,y0:i-.5,y1:i-.5,line:{color:'#000',width:2}}]:[])});
+const cp=P.filter(x=>x.fielding_team==='TOR'&&clusterOf(x)!==null),mixGroups=['FF','SI','FC','SL','ST','SV','CU','KC','CH','FS'];plot('clusterMixChart',mixGroups.map(pt=>{const cs=[0,1,2,4];return{name:pt,x:cs.map(c=>'Cluster '+c),y:cs.map(c=>{const r=cp.filter(x=>clusterOf(x)===c);return pct(r.filter(x=>x.pitch_type===pt).length,r.length)}),type:'bar',marker:{color:({FF:BLUE,SI:'#4372a8',FC:'#6c8db8',SL:RED,ST:'#d67575',SV:'#e59e9e',CU:'#a65b5b',KC:'#d09b9b',CH:'#738395',FS:'#a9b3c0'})[pt]},hovertemplate:'%{x}<br>'+pt+': %{y:.1f}%<extra></extra>'}}),{barmode:'stack',xaxis:{title:'Blue Jays cluster'},yaxis:{title:'Share of pitches (%)',ticksuffix:'%',range:[0,100]}});
 const stageOrder=['Division Series','League Championship Series','World Series'],roundP=cp.filter(x=>stageOrder.includes(x.postseason_stage));plot('roundChart',[0,1,2,3,4].map(c=>({name:'Cluster '+c,x:stageOrder,y:stageOrder.map(s=>{const r=roundP.filter(x=>x.postseason_stage===s);return pct(r.filter(x=>clusterOf(x)===c).length,r.length)}),type:'bar',marker:{color:palette[c]},hovertemplate:'%{x}<br>Cluster '+c+': %{y:.1f}%<extra></extra>'})),{barmode:'stack',xaxis:{title:'Postseason round'},yaxis:{title:'Share of pitches (%)',ticksuffix:'%',range:[0,100]}})}
-function drawPredictability(){const rows=P.filter(x=>x.fielding_team==='TOR'&&clusterOf(x)!==null&&countOrder.includes(x.count_state)),groups=['Fastball','Breaking','Offspeed'],clusters=[0,1,2,4],cells=[];for(const c of clusters)for(const count of countOrder){const r=rows.filter(x=>clusterOf(x)===c&&x.count_state===count);if(r.length<5){cells.push({c,count,n:r.length,value:null,preferred:''});continue}const mix=groups.map(g=>({g,n:r.filter(x=>groupOf(x)===g).length})).sort((a,b)=>b.n-a.n);cells.push({c,count,n:r.length,value:pct(mix[0].n,r.length),preferred:mix[0].g})}const lookup=(c,count)=>cells.find(x=>x.c===c&&x.count===count);plot('predictabilityChart',[{type:'heatmap',x:countOrder,y:clusters.map(c=>'Cluster '+c),z:clusters.map(c=>countOrder.map(k=>lookup(c,k).value)),text:clusters.map(c=>countOrder.map(k=>{const v=lookup(c,k);return v.value===null?'':v.value.toFixed(1)+'%'})),texttemplate:'%{text}',customdata:clusters.map(c=>countOrder.map(k=>[lookup(c,k).preferred,lookup(c,k).n])),colorscale:'YlOrRd_r',zmin:33.3,zmax:100,colorbar:{title:'Most-used group (%)'},hovertemplate:'%{y} · %{x}<br>Most-used group: %{customdata[0]}<br>Share: %{z:.1f}%<br>Pitches: %{customdata[1]}<extra></extra>'}],{margin:{l:100,r:28,t:15,b:70},xaxis:{title:'Ball-strike count',categoryorder:'array',categoryarray:countOrder},yaxis:{title:'Pitcher cluster',autorange:'reversed'}})}
+function predictabilityCell(rows){
+  if(rows.length<5)return {value:null,preferred:'',n:rows.length};
+  const groups=['Fastball','Breaking','Offspeed'];
+  const mix=groups.map(group=>({group,n:rows.filter(pitch=>groupOf(pitch)===group).length}));
+  const mostUsed=mix.reduce((best,entry)=>entry.n>best.n?entry:best);
+  return {value:pct(mostUsed.n,rows.length),preferred:mostUsed.group,n:rows.length};
+}
+function plotPredictability(id,rows,yTitle,leftMargin){
+  const cells=rows.map(row=>countOrder.map(count=>predictabilityCell(row.pitches.filter(pitch=>pitch.count_state===count))));
+  plot(id,[{
+    type:'heatmap',x:countOrder,y:rows.map(row=>row.label),
+    z:cells.map(row=>row.map(cell=>cell.value)),
+    text:cells.map(row=>row.map(cell=>cell.value===null?'':cell.value.toFixed(1)+'%')),
+    texttemplate:'%{text}',customdata:cells.map(row=>row.map(cell=>[cell.preferred,cell.n])),
+    colorscale:'YlOrRd_r',zmin:33.3,zmax:100,colorbar:{title:'Most-used group (%)'},
+    hovertemplate:'%{y} · %{x}<br>Most-used group: %{customdata[0]}<br>Share: %{z:.1f}%<br>Pitches: %{customdata[1]}<extra></extra>'
+  }],{
+    margin:{l:leftMargin,r:28,t:15,b:70},
+    xaxis:{title:'Ball-strike count',categoryorder:'array',categoryarray:countOrder},
+    yaxis:{title:yTitle,autorange:'reversed'}
+  });
+}
+function drawPredictability(){
+  const rows=[0,1,2,4].map(cluster=>({label:'Cluster '+cluster,pitches:tor.filter(pitch=>clusterOf(pitch)===cluster)}));
+  plotPredictability('predictabilityChart',rows,'Pitcher cluster',100);
+  const clusterOne=rows.find(row=>row.label==='Cluster 1').pitches;
+  const names=[...new Set(clusterOne.map(pitch=>pitch.player_name))].sort();
+  const pitchers=names.map(name=>({label:name,pitches:clusterOne.filter(pitch=>pitch.player_name===name)}));
+  plotPredictability('pitcherPredictabilityChart',pitchers,'Pitcher',170);
+}
 function drawOutcomes(){const clusterP=tor.filter(x=>clusterOf(x)!==null),cs=[0,1,2,3,4],summary=cs.map(c=>{const r=clusterP.filter(x=>clusterOf(x)===c),sw=r.filter(swings),wh=sw.filter(whiffs).length;return{c,n:r.length,pitchers:new Set(r.map(x=>x.pitcher)).size,usage:pct(r.length,clusterP.length),whiff:pct(wh,sw.length),w100:pct(wh,r.length)}}),cats=summary.filter(x=>x.n>0);plot('clusterEffectChart',[{name:'Usage',x:cats.map(x=>'Cluster '+x.c),y:cats.map(x=>x.usage),type:'bar',marker:{color:GREY},customdata:cats.map(x=>x.n),hovertemplate:'%{x}<br>Share of pitches: %{y:.2f}%<br>Pitches: %{customdata}<extra></extra>'},{name:'Whiff rate',x:cats.map(x=>'Cluster '+x.c),y:cats.map(x=>x.whiff),type:'bar',marker:{color:BLUE},hovertemplate:'%{x}<br>Whiff rate: %{y:.2f}%<extra></extra>'},{name:'Whiffs per 100 pitches',x:cats.map(x=>'Cluster '+x.c),y:cats.map(x=>x.w100),type:'bar',marker:{color:RED},hovertemplate:'%{x}<br>Whiffs per 100 pitches: %{y:.2f}<extra></extra>'}],{barmode:'group',xaxis:{title:'Blue Jays pitcher cluster'},yaxis:{title:'Percent (%)',ticksuffix:'%'}});
 const paAhead=A.filter(x=>x.fielding_team==='TOR'&&bool(x.reached_pitcher_ahead)===true&&clusterOf(x)!==null),conv=cs.map(c=>{const r=paAhead.filter(x=>clusterOf(x)===c);return{c,n:r.length,rate:pct(r.filter(x=>bool(x.batter_recorded_out)).length,r.length)}}).filter(x=>x.n>0);plot('outConversionChart',[{x:conv.map(x=>'Cluster '+x.c),y:conv.map(x=>x.rate),type:'bar',marker:{color:conv.map(x=>x.c===4?GREY:BLUE)},customdata:conv.map(x=>x.n),hovertemplate:'%{x}<br>Out conversion: %{y:.2f}%<br>Plate appearances: %{customdata}<extra></extra>'}],{xaxis:{title:'Pitcher cluster'},yaxis:{title:'Out conversion rate (%)',ticksuffix:'%',range:[0,100]},shapes:[{type:'line',x0:-.5,x1:conv.length-.5,y0:74.48,y1:74.48,line:{color:GREY,width:2,dash:'dash'}}],annotations:[{x:conv.length-.55,y:76,text:'Overall Jays rate: 74.48%',showarrow:false,xanchor:'right',font:{color:GREY,size:11}}]});
-const pa=A.filter(x=>x.fielding_team==='TOR'),groups=[{label:'Reached pitcher’s count',key:'ahead'},{label:'Never ahead',key:'not'}].map(g=>{const r=pa.filter(x=>bool(x.reached_pitcher_ahead)===(g.key==='ahead'));return{label:g.label,n:r.length,rate:pct(r.filter(x=>bool(x.batter_recorded_out)).length,r.length)}});plot('q9OutChart',[{x:groups.map(x=>x.label),y:groups.map(x=>x.rate),type:'bar',marker:{color:[BLUE,GREY]},customdata:groups.map(x=>x.n),hovertemplate:'%{x}<br>Out rate: %{y:.2f}%<br>Plate appearances: %{customdata}<extra></extra>'}],{xaxis:{title:'Plate-appearance group'},yaxis:{title:'Out rate (%)',ticksuffix:'%',range:[0,100]}})}
+}
 function drawAll(){drawMix();drawQ3();drawTwoStrike();drawClusters();drawPredictability();drawOutcomes()}
 const stages=[...document.querySelectorAll('.stage')],stageButtons=[...document.querySelectorAll('[data-stage]')],prev=document.getElementById('previous'),next=document.getElementById('next');let active=0;
 function selectStage(i,updateAddress=true){active=Math.max(0,Math.min(stages.length-1,i));stages.forEach((s,j)=>s.classList.toggle('active',j===active));stageButtons.forEach((b,j)=>{if(j===active)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});prev.disabled=active===0;next.disabled=active===stages.length-1;if(updateAddress){const route='#'+stages[active].id;if(window.location.hash!==route)window.history.replaceState(null,'',route)}window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>window.dispatchEvent(new Event('resize')),100)}
-stageButtons.forEach(b=>b.addEventListener('click',()=>selectStage(Number(b.dataset.stage))));prev.addEventListener('click',()=>selectStage(active-1));next.addEventListener('click',()=>selectStage(active+1));const routeIndex=stages.findIndex(s=>'#'+s.id===window.location.hash);selectStage(routeIndex>=0?routeIndex:(window.location.hash==='#stage-5'?4:0),false);window.addEventListener('hashchange',()=>{const i=stages.findIndex(s=>'#'+s.id===window.location.hash);if(i>=0&&i!==active)selectStage(i,false)});
+const stageAliases={
+  '#stage-pitch-count':'stage-eda',
+  '#stage-whiffs':'stage-eda',
+  '#stage-profiles':'stage-strategy',
+  '#stage-two-strikes':'stage-effectiveness',
+  '#stage-outcomes':'stage-effectiveness',
+  '#stage-methods':'stage-conclusions',
+  '#stage-5':'stage-effectiveness'
+};
+function stageFromAddress(){
+  const hash=window.location.hash;
+  return stages.findIndex(stage=>stage.id===(stageAliases[hash]||hash.slice(1)));
+}
+stageButtons.forEach(button=>button.addEventListener('click',()=>selectStage(Number(button.dataset.stage))));
+prev.addEventListener('click',()=>selectStage(active-1));
+next.addEventListener('click',()=>selectStage(active+1));
+selectStage(Math.max(0,stageFromAddress()),false);
+window.addEventListener('hashchange',()=>{
+  const index=stageFromAddress();
+  if(index>=0&&index!==active)selectStage(index,false);
+});
 drawAll();
 </script>
 </body>
